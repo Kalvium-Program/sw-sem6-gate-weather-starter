@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: daily_rain
+    description: One row per New York date.
+    columns:
+      - name: obs_date
+        data_tests:
+          - not_null
+      - name: rain_mm
+        data_tests:
+          - not_null

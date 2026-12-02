@@ -1,0 +1,10 @@
+name: bikes
+version: "1.0.0"
+profile: bikes
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  bikes:
+    +schema: candidate
+    +materialized: table

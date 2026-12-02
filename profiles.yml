@@ -1,0 +1,13 @@
+# Connection to the Compose PostgreSQL. Already configured; you do not need to change it.
+bikes:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: "{{ env_var('DB_PORT', '5432') | int }}"
+      user: de
+      password: de
+      dbname: bikes
+      schema: dbt
+      threads: 1

@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: de
+      POSTGRES_PASSWORD: de
+      POSTGRES_DB: bikes
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./raw:/raw:ro
+      - ./raw/raw_seed.sql:/docker-entrypoint-initdb.d/01_raw_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U de -d bikes"]
+      interval: 2s
+      retries: 15

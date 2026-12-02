@@ -1,0 +1,40 @@
+# dbt practice: block untrusted data before publication, daily rain (mentor demo)
+
+Needs Docker Desktop (with Compose), Python 3.12 and Git. Everything runs on your laptop.
+
+```bash
+docker compose up -d --wait          # PostgreSQL 16; raw data and the trusted report already loaded
+python3.12 -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+export DBT_PROFILES_DIR=.            # Windows PowerShell: $env:DBT_PROFILES_DIR="."
+export DATABASE_URL=postgresql://de:de@localhost:5432/bikes
+dbt debug                            # should end with "All checks passed!"
+```
+
+Two places hold the report:
+
+- `candidate.daily_rain`: tonight's version, built by `dbt build`. Nobody reads it.
+- `reporting.daily_rain`: the **trusted** version the dashboard reads. Only `publish.py` writes to it, and only if every dbt test passed.
+
+Tonight's run:
+
+```bash
+docker compose exec db psql -U de -d bikes -f /raw/check.sql       # the trusted report now
+docker compose exec db psql -U de -d bikes -f /raw/bad_batch.sql   # tonight's delivery arrives
+dbt build                                                          # build the candidate and run tests
+python publish_now.py                                               # the OLD way: no gate
+python publish.py                                                   # publish only if every test passed
+docker compose exec db psql -U de -d bikes -f /raw/check.sql
+```
+
+When the source sends a clean file:
+
+```bash
+docker compose exec db psql -U de -d bikes -f /raw/fixed_batch.sql
+dbt build
+python publish.py
+docker compose exec db psql -U de -d bikes -f /raw/check.sql
+```
+
+Start again from fresh data: `docker compose down -v`, then `docker compose up -d --wait`.
