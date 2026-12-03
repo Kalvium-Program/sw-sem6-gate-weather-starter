@@ -27,6 +27,8 @@ python publish_now.py                                               # classroom-
 docker compose exec db psql -U de -d bikes -f /raw/check.sql
 ```
 
+After the classroom baseline, reset the disposable lab database with the commands below. Follow the worked lesson to add the `obs_date` uniqueness test and `tests/rain_not_negative.sql`. Load the same bad batch and run `python publish.py`; both tests should fail and publication should stop. Keep those tests in place for the clean run.
+
 When the source sends a clean file:
 
 ```bash
