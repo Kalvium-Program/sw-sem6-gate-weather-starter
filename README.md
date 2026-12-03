@@ -23,8 +23,7 @@ Tonight's run:
 docker compose exec db psql -U de -d bikes -f /raw/check.sql       # the trusted report now
 docker compose exec db psql -U de -d bikes -f /raw/bad_batch.sql   # tonight's delivery arrives
 dbt build                                                          # build the candidate and run tests
-python publish_now.py                                               # the OLD way: no gate
-python publish.py                                                   # publish only if every test passed
+python publish_now.py                                               # classroom-only example: no gate
 docker compose exec db psql -U de -d bikes -f /raw/check.sql
 ```
 
@@ -32,9 +31,10 @@ When the source sends a clean file:
 
 ```bash
 docker compose exec db psql -U de -d bikes -f /raw/fixed_batch.sql
-dbt build
 python publish.py
 docker compose exec db psql -U de -d bikes -f /raw/check.sql
 ```
 
 Start again from fresh data: `docker compose down -v`, then `docker compose up -d --wait`.
+
+`python publish.py` runs its own dbt build in a fresh target directory. The gate requires the current invocation's passing model and explicit test IDs, a nonempty candidate, and exactly one status row. Run the lab serially and use the same disposable database in the dbt profile and `DATABASE_URL`. A dashboard needing matching rows and status should read both in one statement or a `REPEATABLE READ` transaction.
